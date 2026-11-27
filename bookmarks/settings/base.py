@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 import json
 import os
 import shlex
+import sentry_sdk
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -355,3 +356,17 @@ LD_SNAPSHOT_PDF_MAX_SIZE = int(os.getenv("LD_SNAPSHOT_PDF_MAX_SIZE", 15728640)) 
 # it turns out to be useful in the future.
 LD_MONOLITH_PATH = os.getenv("LD_MONOLITH_PATH", "monolith")
 LD_MONOLITH_OPTIONS = os.getenv("LD_MONOLITH_OPTIONS", "-a -v -s")
+
+
+_sentry_dsn = os.getenv("SENTRY_DSN")
+if _sentry_dsn:
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        # SHA коммита, из которого собран образ: по нему агент найдёт точную версию кода
+        release=os.getenv("SENTRY_RELEASE"),
+        environment=os.getenv("SENTRY_ENVIRONMENT", "local"),
+        # Не отправлять личные данные пользователей (IP, cookies, логины)
+        send_default_pii=False,
+        # Нужны только ошибки, мониторинг производительности не включаем
+        traces_sample_rate=0,
+    )

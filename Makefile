@@ -2,6 +2,8 @@
 
 BIND ?= 127.0.0.1:8000
 
+export GIT_SHA := $(shell git rev-parse HEAD)
+
 init:
 	uv sync
 	[ -d data ] || mkdir data data/assets data/favicons data/previews
