@@ -362,11 +362,12 @@ _sentry_dsn = os.getenv("SENTRY_DSN")
 if _sentry_dsn:
     sentry_sdk.init(
         dsn=_sentry_dsn,
-        # SHA коммита, из которого собран образ: по нему агент найдёт точную версию кода
         release=os.getenv("SENTRY_RELEASE"),
         environment=os.getenv("SENTRY_ENVIRONMENT", "local"),
-        # Не отправлять личные данные пользователей (IP, cookies, логины)
-        send_default_pii=False,
-        # Нужны только ошибки, мониторинг производительности не включаем
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": [],
+        },
         traces_sample_rate=0,
     )
